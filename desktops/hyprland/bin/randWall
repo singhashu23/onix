@@ -1,0 +1,30 @@
+#!/bin/sh
+# Pick a random wallpaper, regenerate the pywal palette, and push the new
+# colors everywhere that needs telling.
+
+wall=$(find "$DESKTOP_ROOT/wallpapers" -type f \( -name "*.jpg" -o -name "*.png" \) | shuf -n 1)
+[ -n "$wall" ] || { echo "randWall: no wallpapers in $DESKTOP_ROOT/wallpapers" >&2; exit 1; }
+
+awww img "$wall" --transition-type outer --transition-step 255 --transition-pos 0.95,0.90
+
+# regenerate $XDG_CACHE_HOME/wal/* — including colors-hyprland.conf
+wal -c
+wal -n -i "$wall"   # -n: do not set the wallpaper; that would cut off the awww transition
+
+# blurred copy for the rofi/launcher background
+magick "$wall" -scale 50% -blur 4x2 -resize 100% "$XDG_CACHE_HOME"/current.blur 2>/dev/null &
+
+alacrittyColors.sh >/dev/null 2>&1 &
+
+# rebuild the GTK/Qt theme from the new palette (~2s), so GTK, libadwaita and
+# Qt apps retint with the wallpaper the same way the shell already does
+gtk-pywal --quiet >/dev/null 2>&1 &
+
+# Hyprland re-reads the sourced color file; Quickshell watches colors.json
+# itself and retints without being told.
+if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then
+    hyprctl reload >/dev/null 2>&1
+fi
+
+cp "$wall" "$XDG_CACHE_HOME"/current.jpg
+sddm-wallpaper "$wall" >/dev/null 2>&1 &

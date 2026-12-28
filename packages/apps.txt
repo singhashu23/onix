@@ -1,0 +1,14 @@
+# Optional: ./install.sh --apps
+antigravity-cli
+brave-bin
+claude-code
+firedragon
+firefox
+google-chrome
+mediawriter
+openai-codex
+spotify
+ungoogled-chromium-bin
+visual-studio-code-bin
+vivaldi
+zen-browser-bin

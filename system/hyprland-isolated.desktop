@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Hyprland (isolated)
+Comment=Hyprland in its own private config, cache and theme root
+Exec=/usr/local/bin/isolated-session hyprland
+Type=Application
+DesktopNames=Hyprland

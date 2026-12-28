@@ -1,0 +1,17 @@
+{
+  "archinstall-language": "English",
+  "app_config": {
+    "audio_config": { "audio": "pipewire" },
+    "bluetooth_config": { "enabled": true }
+  },
+  "bootloader_config": { "bootloader": "Grub", "uki": false, "removable": false },
+  "hostname": "laptop",
+  "kernels": ["linux", "linux-lts"],
+  "locale_config": { "kb_layout": "us", "sys_enc": "UTF-8", "sys_lang": "en_US" },
+  "network_config": { "type": "nm" },
+  "ntp": true,
+  "packages": ["base-devel", "git", "intel-ucode", "sof-firmware"],
+  "pacman_config": { "color": true, "parallel_downloads": 5 },
+  "swap": { "enabled": true, "algorithm": "zstd" },
+  "timezone": "Asia/Kolkata"
+}

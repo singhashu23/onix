@@ -1,0 +1,3 @@
+#!/bin/sh
+case "$1" in on|off) exec niri msg action "power-$1-monitors" ;; esac
+echo "usage: ${0##*/} on|off" >&2; exit 2

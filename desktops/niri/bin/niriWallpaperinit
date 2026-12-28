@@ -1,0 +1,8 @@
+#!/bin/sh
+# Session start: bring up awww, wait for its socket, set a wallpaper, start the
+# shell. The shell is started only from here: starting it from config.kdl too
+# raced with the restart in niriChangeWall and left two bars on screen.
+awww query >/dev/null 2>&1 || setsid -f awww-daemon >/dev/null 2>&1
+i=0
+while [ $i -lt 50 ] && ! awww query >/dev/null 2>&1; do i=$((i + 1)); sleep 0.1; done
+niriChangeWall || exec qs -c niri

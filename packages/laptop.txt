@@ -1,0 +1,10 @@
+# Intel Core Ultra laptop
+fprintd
+intel-media-driver
+intel-ucode
+libva-utils
+power-profiles-daemon
+sof-firmware
+thermald
+vpl-gpu-rt
+vulkan-intel

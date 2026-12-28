@@ -1,0 +1,12 @@
+#!/bin/sh
+# sddm-wallpaper <image>: hand a copy of the wallpaper to the login screen.
+# SDDM runs as its own user and cannot read a private home, hence the copy.
+# One-way: neither desktop ever reads this folder.
+dir="${SDDM_WALLPAPER_DIR:-/var/lib/sddm-wallpaper}"
+[ -w "$dir" ] || exit 0        # theme not installed
+tmp=$(mktemp "$dir/.new.XXXXXX") || exit 1
+if magick "${1}[0]" -resize '2560x1440^>' -background black -flatten -strip -quality 92 "jpg:$tmp"; then
+    chmod 644 "$tmp" && mv -f "$tmp" "$dir/current.jpg"
+else
+    rm -f "$tmp"; exit 1
+fi

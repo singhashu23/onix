@@ -1,0 +1,4 @@
+/wallpapers/
+*.bak
+*.bak-*
+user_credentials.json

@@ -1,0 +1,14 @@
+#!/bin/sh
+# Random wallpaper -> pywal palette -> GTK/Qt theme -> restart the niri shell.
+wall=$(find "$DESKTOP_ROOT/wallpapers" -type f \( -name '*.jpg' -o -name '*.png' \) | shuf -n 1)
+[ -n "$wall" ] || { echo "no wallpapers in $DESKTOP_ROOT/wallpapers" >&2; exit 1; }
+awww img "$wall" --transition-type outer --transition-step 255 --transition-pos 0.95,0.90
+cp "$wall" "$XDG_CACHE_HOME/current.jpg"
+sddm-wallpaper "$wall" >/dev/null 2>&1 &
+wal -c
+wal -n -i "$wall"   # -n: do not set the wallpaper; that would cut off the awww transition
+gtk-pywal --quiet >/dev/null 2>&1 &
+# the shell reads the palette once at startup, so it has to be restarted
+pkill -u "$(id -u)" -f "$XDG_CONFIG_HOME/quickshell/niri/notifications.qml"
+qs -c niri kill >/dev/null 2>&1
+setsid -f qs -c niri >/dev/null 2>&1

@@ -1,0 +1,24 @@
+# Optional: ./install.sh --gnome (GNOME session and its apps; SDDM stays the login screen)
+baobab
+decibels
+gnome-calculator
+gnome-calendar
+gnome-characters
+gnome-clocks
+gnome-control-center
+gnome-disk-utility
+gnome-font-viewer
+gnome-logs
+gnome-session
+gnome-settings-daemon
+gnome-shell
+gnome-system-monitor
+gnome-text-editor
+gnome-tweaks
+gnome-weather
+loupe
+papers
+showtime
+simple-scan
+snapshot
+sushi

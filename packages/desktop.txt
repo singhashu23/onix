@@ -1,0 +1,5 @@
+# Ryzen desktop
+amd-ucode
+i2c-tools
+openrgb
+vulkan-radeon

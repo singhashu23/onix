@@ -1,0 +1,18 @@
+#!/bin/sh
+# Pick an earlier clipboard entry and copy it again.
+# `clipHistory clear` wipes the history.
+
+if ! command -v cliphist >/dev/null; then
+    notify-send "Clipboard history" "cliphist is not installed"
+    exit 1
+fi
+
+if [ "$1" = clear ]; then
+    cliphist wipe && notify-send "Clipboard history" "Cleared"
+    exit
+fi
+
+# Stop on cancel: piping an empty choice onwards would blank the clipboard.
+choice=$(cliphist list | fuzzel --dmenu --width 80 --prompt "clip ❯ ") || exit 0
+[ -n "$choice" ] || exit 0
+printf '%s\n' "$choice" | cliphist decode | wl-copy

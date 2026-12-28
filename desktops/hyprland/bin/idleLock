@@ -1,0 +1,9 @@
+#!/bin/bash
+# Lock at 5 minutes and before suspend; screen off at 10.
+# With a Lua config, hyprctl dispatch takes Lua: plain "dpms off" is an error.
+
+swayidle -w \
+  timeout 300 'waylandLockscreen' \
+  timeout 600 "hyprctl dispatch 'hl.dsp.dpms({ action = \"off\" })'" \
+  resume "hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })'" \
+  before-sleep 'waylandLockscreen'

@@ -1,0 +1,19 @@
+#!/bin/sh
+# Capture a region and open it in satty to annotate, copy or save.
+
+if ! command -v satty >/dev/null; then
+    notify-send "Screenshot" "satty is not installed"
+    exit 1
+fi
+
+dir=$(xdg-user-dir PICTURES)/Screenshots
+mkdir -p "$dir"
+shot=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/shot-XXXXXX.png") || exit 1
+trap 'rm -f "$shot"' EXIT
+
+# Empty file means the selection was cancelled.
+hyprshot -m region --raw > "$shot"
+[ -s "$shot" ] || exit 0
+
+satty --filename "$shot" --copy-command wl-copy \
+    --output-filename "$dir/$(date +%Y-%m-%d_%H-%M-%S).png"

@@ -1,0 +1,4 @@
+# From the chaotic-aur repo, which install.sh sets up first.
+paru
+python-pywal16
+wlogout

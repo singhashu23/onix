@@ -1,0 +1,66 @@
+#!/bin/bash
+# isolated-session hyprland|niri
+#
+# Starts one desktop inside its own private root (~/.desktops/<name>), so the
+# two share no config, cache, state, dconf database, scripts, themes or
+# wallpapers. Installed to /usr/local/bin; launched by the login screen.
+set -u
+
+name="${1:-}"
+case "$name" in
+    hyprland) start=(/usr/bin/start-hyprland) ;;
+    niri)     start=(/usr/bin/niri-session -l) ;;   # -l: already in a login shell
+    *) echo "usage: ${0##*/} hyprland|niri" >&2; exit 2 ;;
+esac
+
+root="$HOME/.desktops/$name"
+[ -d "$root/config" ] || { echo "$root is not set up; run install.sh" >&2; exit 1; }
+
+# systemd --user and D-Bus are per *user*, so two desktops running at once would
+# share them. Allow only one at a time. The grace period covers a session that
+# is still shutting down after logout.
+others() {
+    loginctl list-sessions --no-legend | awk -v u="$(id -u)" '$2 == u {print $1}' |
+    while read -r s; do
+        [ "$s" = "${XDG_SESSION_ID:-}" ] && continue
+        info=$(loginctl show-session "$s" -p Type -p Class -p State 2>/dev/null)
+        case "$info" in *State=closing*) continue ;; esac
+        case "$info" in *Class=user*) ;; *) continue ;; esac
+        case "$info" in *Type=wayland*|*Type=x11*) echo "$s" ;; esac
+    done
+}
+for _ in $(seq 15); do [ -z "$(others)" ] && break; sleep 1; done
+if [ -n "$(others)" ]; then
+    echo "isolated-session: another desktop is still running for this user; log out of it first" >&2
+    exit 1
+fi
+
+export DESKTOP_ROOT="$root"
+export XDG_CONFIG_HOME="$root/config"
+export XDG_CACHE_HOME="$root/cache"
+export XDG_STATE_HOME="$root/state"
+export XDG_DATA_HOME="$root/data"
+export PATH="$root/bin:$PATH"
+export QT_QPA_PLATFORMTHEME=qt6ct
+vars=(DESKTOP_ROOT XDG_CONFIG_HOME XDG_CACHE_HOME XDG_STATE_HOME XDG_DATA_HOME PATH QT_QPA_PLATFORMTHEME)
+
+# These hold the previous desktop's paths open; they restart on demand.
+flush() {
+    systemctl --user stop dconf.service xdg-desktop-portal.service \
+        xdg-desktop-portal-gtk.service xdg-desktop-portal-gnome.service \
+        xdg-desktop-portal-hyprland.service 2>/dev/null
+}
+clean_path="${PATH#"$root/bin:"}"
+cleanup() {
+    flush
+    systemctl --user unset-environment "${vars[@]}" WAYLAND_DISPLAY DISPLAY \
+        XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE \
+        HYPRLAND_INSTANCE_SIGNATURE NIRI_SOCKET 2>/dev/null
+    systemctl --user set-environment PATH="$clean_path" 2>/dev/null
+}
+trap cleanup EXIT
+trap 'exit 143' TERM HUP INT
+
+flush
+dbus-update-activation-environment --systemd "${vars[@]}"
+"${start[@]}"

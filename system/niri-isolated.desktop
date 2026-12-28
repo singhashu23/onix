@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Niri (isolated)
+Comment=Niri in its own private config, cache and theme root
+Exec=/usr/local/bin/isolated-session niri
+Type=Application
+DesktopNames=niri
