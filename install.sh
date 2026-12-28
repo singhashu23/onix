@@ -3,7 +3,7 @@
 # calls sudo itself. Safe to re-run: config files it would change are kept in
 # ~/.desktops/backup-<time>.
 #
-#   ./install.sh laptop|desktop [--apps] [--gnome] [--dry-run]
+#   ./install.sh laptop|desktop [--dev] [--apps] [--gnome] [--dry-run]
 #   ./install.sh laptop|desktop --user-only     configs and themes, no root
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -12,8 +12,9 @@ SILENT_REV=8ba4a082409a65465b7221903e91cd4205cceb9c
 
 usage() { sed -n '2,8s/^# \{0,1\}//p' "$0"; exit "${1:-2}"; }
 profile="${1:-}"; case "$profile" in laptop|desktop) shift ;; -h|--help) usage 0 ;; *) usage ;; esac
-lists=(common "$profile" chaotic); dry=0; user_only=0
+lists=(common "$profile" chaotic); dry=0; user_only=0; dev=0
 for a in "$@"; do case "$a" in
+    --dev) lists+=(dev); dev=1 ;;
     --apps) lists+=(apps) ;; --gnome) lists+=(gnome) ;;
     --dry-run) dry=1 ;; --user-only) user_only=1 ;; *) usage ;;
 esac; done
@@ -74,6 +75,18 @@ services() {
     run sudo ufw default deny incoming
     run sudo ufw --force enable
     [ "$(getent passwd "$USER" | cut -d: -f7)" = /usr/bin/fish ] || run sudo usermod -s /usr/bin/fish "$USER"
+}
+
+dev_tools() {
+    say "Virtual machines"
+    run sudo systemctl enable --now libvirtd.socket
+    run sudo usermod -aG libvirt "$USER"
+    # ufw drops incoming and forwarded traffic, which would leave guests with no
+    # address, DNS or internet. virbr0 is libvirt's own bridge, not the LAN.
+    run sudo ufw allow in on virbr0 to any port 67 proto udp
+    run sudo ufw allow in on virbr0 to any port 53
+    run sudo ufw route allow in on virbr0
+    run sudo virsh -c qemu:///system net-autostart default
 }
 
 recovery() {
@@ -144,7 +157,11 @@ themes() {
         echo "   NOTE: no wallpapers. Add images to $h/wallpapers and $n/wallpapers, or the colours have nothing to work from."
 }
 
-if [ $user_only = 0 ]; then chaotic_repo; packages; login_screen; services; recovery; fi
+if [ $user_only = 0 ]; then
+    chaotic_repo; packages; login_screen; services
+    [ $dev = 0 ] || dev_tools
+    recovery
+fi
 configs
 themes
 [ $dry = 1 ] || DESKTOPS="$base" "$here/audit.sh" || echo "audit.sh found shared paths, see above"

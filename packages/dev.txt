@@ -1,0 +1,26 @@
+# Optional: ./install.sh --dev (kernel work, virtual machines, throwaway containers)
+
+# Virtual machines
+dnsmasq
+edk2-ovmf
+libvirt
+qemu-desktop
+swtpm
+virt-manager
+
+# Building and test-booting kernels and packages
+bc
+ccache
+cpio
+devtools
+pahole
+virtme-ng
+
+# Debugging
+gdb
+perf
+strace
+
+# Other distros in containers; podman needs no root daemon
+distrobox
+podman
