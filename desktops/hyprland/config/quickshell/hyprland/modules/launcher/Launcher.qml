@@ -153,6 +153,8 @@ PanelWindow {
         Rectangle {
             id: shell
             readonly property int colWidth: 620
+            // card height with no wallpaper to take it from; matches a 16:9 one
+            readonly property int bareHeight: 500
 
             // The wallpaper tile is a fixed size: it comes from the image's own
             // ratio and the caps below, never from what the card is showing.
@@ -176,7 +178,7 @@ PanelWindow {
             // different shape moves these, which is what the Behaviors are for.
             width: paneWidth + colWidth
             height: root.hasWall ? wallHeight + wallMargin * 2
-                                 : header.height + 150
+                                 : bareHeight
             radius: Theme.radius + 4
             color: Theme.island
             border.width: Theme.borderWidth
