@@ -27,9 +27,12 @@ python
 python-pip
 ripgrep
 rust
+rust-analyzer
+rust-src
 smartmontools
 starship
 sudo
+tree-sitter-cli
 ufw
 vim
 wget

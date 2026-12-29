@@ -45,7 +45,15 @@ Singleton {
             }
         }
 
-        // no pywal cache yet: keep the built-in palette
-        onLoadFailed: root.ready = false
+        // no pywal cache yet: keep the built-in palette, and keep looking.
+        // A file that does not exist cannot be watched, and on a fresh session
+        // the shell starts before pywal has written it.
+        onLoadFailed: { root.ready = false; retry.restart() }
+    }
+
+    Timer {
+        id: retry
+        interval: 1000
+        onTriggered: file.reload()
     }
 }

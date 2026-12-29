@@ -7,7 +7,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 live="${DESKTOPS:-$HOME/.desktops}"
 
 hyprland=(bin config/fish config/foot config/fuzzel config/ghostty
-          config/hypr/hyprland.lua config/kitty config/qt6ct/qt6ct.conf
+          config/hypr/hyprland.lua config/kitty config/nvim config/qt6ct/qt6ct.conf
           config/quickshell config/user-dirs.dirs config/wal config/wlogout config/wofi)
 niri=(bin config/fish config/niri config/qt6ct/qt6ct.conf config/quickshell
       config/user-dirs.dirs)
@@ -20,7 +20,7 @@ for d in hyprland niri; do
         cp -r "$live/$d/$p" "$new/$d/$p"
     done
 done
-find "$new" \( -name '*.bak*' -o -name '__pycache__' -o -name 'fish_variables' \) -prune -exec rm -rf {} +
+find "$new" \( -name '.git' -o -name '*.bak*' -o -name '__pycache__' -o -name 'fish_variables' \) -prune -exec rm -rf {} +
 
 # absolute paths become a placeholder that install.sh fills in again
 grep -rlIF "$live" "$new" | while read -r f; do sed -i "s#$live#@DESKTOPS@#g" "$f"; done
